@@ -1,9 +1,9 @@
 # wrap-up
 
-**Your Claude Code session ends. The context doesn't have to.**
+**Your coding session ends. The context doesn't have to.**
 
-Run `/keepsession:wrap-up` (or just say "wrap up this session") before you
-close a session you'll want to come back to. Claude
+A skill for **Claude Code** and **Codex**. Run it (or just say "wrap up this
+session") before you close a session you'll want to come back to. The agent
 writes down everything that happened (what changed, why, what was decided,
 what's still broken) into your project's own git repo as an append-only dev
 log, scans it for secrets and personal details before it can reach a public
@@ -11,14 +11,25 @@ repo, checks what's actually committed and pushed, and hands you a short
 prompt to paste into the next session so it starts with full context instead
 of from zero.
 
+Claude Code:
+
 ```
-/plugin marketplace add manavpurswani/claude-wrap-up
-/plugin install keepsession@claude-wrap-up
+/plugin marketplace add manavpurswani/wrap-up
+/plugin install keepsession@wrap-up
 ```
+
+Codex:
+
+```bash
+codex plugin marketplace add manavpurswani/wrap-up
+```
+
+Then install **Wrap-up** from the plugin directory in Codex. More ways to
+install are [below](#install).
 
 ## Why
 
-Long Claude Code sessions build up context that's expensive to rebuild: the
+Long agent sessions build up context that's expensive to rebuild: the
 bug you found and what really caused it, the number you measured instead of
 guessed, the approach you tried and dropped, the decision you made in chat
 that never became a commit. None of that is in `git log`, and summaries lose
@@ -53,7 +64,7 @@ Each wrap-up:
 6. **Scans the drafts for secrets and personal details before anything is
    saved.** A bundled scanner (`scripts/scan.py`) catches API keys, tokens,
    private keys, passwords in URLs, emails, phone numbers and home-directory
-   paths that expose your username. Claude then reads the drafts for what a
+   paths that expose your username. The agent then reads the drafts for what a
    pattern can't see: names, clients, internal URLs. Secrets are replaced by
    the *name* of the thing ("the `STRIPE_KEY` env var"), never the value, and
    if one showed up in the session it tells you to rotate it.
@@ -199,33 +210,61 @@ say yes, commits both files.
 
 ## Install
 
-**As a plugin** (inside Claude Code):
+The same skill folder works in both agents. Pick one way per agent.
+
+### Claude Code
+
+**As a plugin:**
 
 ```
-/plugin marketplace add manavpurswani/claude-wrap-up
-/plugin install keepsession@claude-wrap-up
+/plugin marketplace add manavpurswani/wrap-up
+/plugin install keepsession@wrap-up
 ```
 
 **Or copy the skill in directly**, which gives you the plain `/wrap-up` command:
 
 ```bash
-git clone https://github.com/manavpurswani/claude-wrap-up
+git clone https://github.com/manavpurswani/wrap-up
 mkdir -p ~/.claude/skills
-cp -R claude-wrap-up/skills/wrap-up ~/.claude/skills/
+cp -R wrap-up/skills/wrap-up ~/.claude/skills/
 ```
 
 Restart Claude Code after installing.
+
+### Codex
+
+**As a plugin:** add this repo as a marketplace, then install **Wrap-up**
+from the plugin directory in the Codex app.
+
+```bash
+codex plugin marketplace add manavpurswani/wrap-up
+```
+
+**Or install just the skill**, by asking Codex:
+
+```
+$skill-installer install https://github.com/manavpurswani/wrap-up/tree/main/skills/wrap-up
+```
+
+or by copying it in yourself:
+
+```bash
+git clone https://github.com/manavpurswani/wrap-up
+mkdir -p ~/.agents/skills
+cp -R wrap-up/skills/wrap-up ~/.agents/skills/
+```
+
+Start a new Codex session after installing.
 
 ## Use
 
 At the end of a session worth resuming:
 
-```
-/keepsession:wrap-up
-```
-
-(If you copied the skill in directly instead of installing the plugin, the
-command is the plain `/wrap-up`.)
+| Agent | Command |
+|---|---|
+| Claude Code, plugin | `/keepsession:wrap-up` |
+| Claude Code, copied skill | `/wrap-up` |
+| Codex | `$wrap-up`, or pick it from `/skills` |
 
 Or just say "wrap up this session" or "write a handoff". Then, in the next
 session, paste the prompt it gave you.
@@ -239,21 +278,21 @@ course corrections, or loose ends.
 
 ## Requirements
 
-- Claude Code
+- Claude Code or Codex
 - A git repository. It stops and tells you if there isn't one, because a log
   that isn't version-controlled has nowhere durable to live.
-- Shell access, as in Claude Code. In a chat with no repo and no shell, it
-  says so and stops.
-- Optional: `python3` (for the secret scanner and verifier; without it Claude
-  does the checks by reading) and the `gh` CLI (only if you ask it to look up
+- Shell access, which both agents have. In a chat with no repo and no shell,
+  it says so and stops.
+- Optional: `python3` (for the secret scanner and verifier; without it the
+  agent does the checks by reading) and the `gh` CLI (only if you ask it to look up
   whether a repo is public).
 
 ## Try it
 
-No account or setup needed: open any git repository in Claude Code after
-doing some work, and try one of these.
+No account or setup needed: open any git repository in Claude Code or Codex
+after doing some work, and try one of these.
 
-- `/keepsession:wrap-up`
+- `/keepsession:wrap-up` in Claude Code, or `$wrap-up` in Codex
 - `wrap up this session, and emphasize the bug we didn't fix`
 - `write a dev log entry and a handoff for the next session`
 
@@ -262,7 +301,7 @@ doing some work, and try one of these.
 wrap-up collects nothing and has no server. Everything it writes goes into
 your own repository, and the scripts only read the files they are given.
 Questions, bugs and security concerns:
-[open an issue](https://github.com/manavpurswani/claude-wrap-up/issues).
+[open an issue](https://github.com/manavpurswani/wrap-up/issues).
 
 ## What it runs, reads and sends
 
@@ -272,8 +311,8 @@ server.
 - **Writes:** only `docs/dev-log/` and `HANDOFF.md` in your repo, plus
   temporary drafts in a system temp folder that it deletes afterwards.
 - **Reads:** your repo's git state and its recent dev-log entries and
-  `HANDOFF.md`. It does not read Claude's memory, your chat history, or your
-  `CLAUDE.md` files.
+  `HANDOFF.md`. It does not read the agent's memory, your chat history, or
+  your `CLAUDE.md` or `AGENTS.md` files.
 - **Runs:** `git` (status, log, diff, remote), and your own commit only after
   you approve it. It never pushes. It also runs two bundled Python scripts,
   `scripts/scan.py` and `scripts/verify.py`, which only read the files they
@@ -286,14 +325,17 @@ server.
 
 ```
 skills/wrap-up/
-  SKILL.md                    the instructions Claude follows
+  SKILL.md                    the instructions the agent follows
+  agents/openai.yaml          how the skill is shown in Codex
   scripts/scan.py             secret and personal-detail scanner, run before saving
   scripts/test_scan.py        its tests (python3 -I scripts/test_scan.py)
   scripts/verify.py           checks the saved files, incl. that the log stayed append-only
   scripts/test_verify.py      its tests (python3 -I scripts/test_verify.py)
   assets/dev-log-readme.md    copied into docs/dev-log/README.md on first run
   assets/handoff-template.md  the shape of HANDOFF.md
-.claude-plugin/               plugin and marketplace manifests
+.claude-plugin/               Claude Code plugin and marketplace manifests
+.codex-plugin/                Codex plugin manifest
+.agents/plugins/              Codex marketplace manifest
 ```
 
 ## License

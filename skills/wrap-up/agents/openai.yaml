@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wrap-up"
+  short_description: "Save the session to a dev log"
+  default_prompt: "Wrap up this session"

@@ -1,6 +1,6 @@
 ---
 name: wrap-up
-description: Writes a complete, permanent account of the current work session into the project's own git repo (docs/dev-log/), so nothing is lost to context compaction, a new session starting cold, or a summary that quietly drops something. It also scans what it writes for secrets and personal details before saving, checks its own output with a bundled verifier script, can offer (asking first) to commit just the files it wrote, and never pushes. Needs a local git repository and shell access, as in Claude Code; without a repo it says so and stops. Use this whenever the user runs /wrap-up, or says things like "wrap up this session", "write a dev log entry", "create a handoff", "document what we did before I close this", "save our progress", or otherwise signals they're about to end a session they'll want to resume later with full context. This is explicitly USER-TRIGGERED ONLY — never invoke it proactively based on context length, a sense that the session "feels expensive" to keep going, or any other self-assessment. Only run it when the user actually asks.
+description: Writes a complete, permanent account of the current work session into the project's own git repo (docs/dev-log/), so nothing is lost to context compaction, a cold new session, or a summary that drops something. It scans what it writes for secrets and personal details before saving, checks its output with a bundled verifier, can offer (asking first) to commit just its own files, and never pushes. Works in Claude Code and Codex; needs a local git repo and shell access, and without a repo it says so and stops. Use it when the user runs /wrap-up (Claude Code) or $wrap-up (Codex), or says "wrap up this session", "write a dev log entry", "create a handoff", "save our progress", or otherwise says they are ending a session they will resume later. USER-TRIGGERED ONLY: never invoke it on your own because the context is long or the session feels expensive.
 ---
 
 # Wrap-up: the session's permanent record
@@ -12,6 +12,19 @@ of that is in the git log. Most of it isn't even fully in a chat summary,
 because summaries compress, and compression is exactly the thing that loses
 the detail someone will need later. This skill writes it all down, once, in
 the one place that's never allowed to shrink: the project's own repo.
+
+## Which agent is running this
+
+This skill is written for any coding agent that can read files and run shell
+commands, including Claude Code and Codex. Two things differ between
+them, and nothing else does:
+
+- **The skill's own folder.** The scripts and templates below live next to
+  this `SKILL.md`. In Claude Code that folder is `${CLAUDE_SKILL_DIR}`. In
+  Codex, and anywhere that variable is empty, use the directory this
+  `SKILL.md` was loaded from. The steps write it as `<skill-dir>`.
+- **The project instructions file.** Claude Code reads `CLAUDE.md`; Codex
+  reads `AGENTS.md`. Step 6 refers to whichever one the project uses.
 
 ## The two-file design, and why it's shaped this way
 
@@ -73,7 +86,7 @@ what kind of change it was; stop there.
 ### 2. Set up `docs/dev-log/` if this is the first wrap-up in this repo
 
 Check whether `docs/dev-log/` exists. If not, create it and copy
-`assets/dev-log-readme.md` (from this skill's own directory) to
+`<skill-dir>/assets/dev-log-readme.md` to
 `docs/dev-log/README.md` verbatim — don't rewrite it, it's already tuned.
 Create `docs/dev-log/INDEX.md` too, with just the line:
 
@@ -201,7 +214,7 @@ entry's name (`2026-11-12-01: ...`) followed by a 2-4 sentence summary —
 enough that someone scanning the index can tell if it's the one they need
 without opening every file, and can find it once they do.
 
-**HANDOFF.md.** Use `assets/handoff-template.md` as the shape (not a rigid
+**HANDOFF.md.** Use `<skill-dir>/assets/handoff-template.md` as the shape (not a rigid
 fill-in-the-blanks — adapt it, but keep the parts: a short status paragraph,
 an immediate next-step list, a pointer to the latest dev-log entry, **and the
 continuation prompt described below**). Keep the surrounding material brief
@@ -264,12 +277,12 @@ without asking"). Use only what the person actually told you:
   rules the next session should follow in this repo (commit and push
   policy, attribution, style)? Say none to skip."*
 
-**Do not go looking for rules.** Don't read Claude's memory files, memory
+**Do not go looking for rules.** Don't read the agent's memory files, memory
 indexes or other projects' folders to harvest them, and don't copy rules out
-of `CLAUDE.md`: the next session loads `CLAUDE.md` by itself, so restating it
-only adds noise. This skill carries forward what the person says for this
+of `CLAUDE.md` or `AGENTS.md`: the next session loads that file by itself, so
+restating it only adds noise. This skill carries forward what the person says for this
 handoff; it doesn't mine their history or build a profile of them, and it
-doesn't try to change how Claude behaves across sessions beyond the single
+doesn't try to change how the agent behaves across sessions beyond the single
 prompt the person chooses to paste.
 
 Keep what they give you to a few lines, as plain instructions, in their own
@@ -290,7 +303,7 @@ repo looks private.
 **Run the scanner on every draft** — entry, index line, and HANDOFF:
 
 ```
-python3 -I "${CLAUDE_SKILL_DIR}/scripts/scan.py" <draft files...>
+python3 -I "<skill-dir>/scripts/scan.py" <draft files...>
 ```
 
 It flags credentials (API keys, tokens, private keys, passwords in URLs),
@@ -356,7 +369,7 @@ directory once everything is in place.
 Then run the verifier from the repo root:
 
 ```
-python3 -I "${CLAUDE_SKILL_DIR}/scripts/verify.py"
+python3 -I "<skill-dir>/scripts/verify.py"
 ```
 
 It checks, mechanically, what this skill promises: no unfilled

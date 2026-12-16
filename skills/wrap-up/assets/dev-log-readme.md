@@ -1,7 +1,7 @@
 # Dev log — how this folder works
 
 This is the **complete, append-only record** of work on this project across
-Claude Code sessions. It exists because a long conversation eventually gets
+coding-agent sessions (Claude Code, Codex and others). It exists because a long conversation eventually gets
 summarized or a new session starts cold, and a summary — however careful — is
 lossy by construction. This folder is the backstop: if something feels missing
 from memory or from `HANDOFF.md`, it is not actually lost as long as it is
@@ -49,11 +49,11 @@ Not a chronological transcript — a complete account, organized for someone
 ## When to write one
 
 At the end of a substantial session — not after every small fix. Triggered on
-request (`/wrap-up`), not self-assessed mid-session.
+request (`/wrap-up` in Claude Code, `$wrap-up` in Codex), not self-assessed mid-session.
 
 ## Relationship to the global memory system
 
-Claude's own cross-session memory (outside this repo) still holds durable
+The agent's own cross-session memory (outside this repo) still holds durable
 facts, preferences and decisions that apply across *all* projects — it isn't
 replaced by this. This folder is project-local, git-tracked, and the complete
 record for *this* codebase specifically; the global memory should stay a

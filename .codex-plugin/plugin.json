@@ -1,0 +1,26 @@
+{
+  "name": "keepsession",
+  "version": "1.3.0",
+  "description": "End a coding-agent session without losing anything: an append-only dev log in your repo, a regenerated handoff, an honest git audit, and a paste-ready prompt for the next session.",
+  "author": {
+    "name": "Manav Purswani",
+    "url": "https://github.com/manavpurswani"
+  },
+  "homepage": "https://github.com/manavpurswani/wrap-up",
+  "repository": "https://github.com/manavpurswani/wrap-up",
+  "license": "MIT",
+  "keywords": ["handoff", "dev-log", "session", "context", "continuity", "codex", "secret-scanning"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Wrap-up",
+    "shortDescription": "Save the session to a dev log",
+    "longDescription": "Before you close a session you'll come back to, run $wrap-up. The agent writes what changed, why, what was decided and what's still broken into an append-only dev log in your own repository, scans it for secrets and personal details, checks what's actually committed and pushed, and hands you a short prompt so the next session starts with full context.",
+    "developerName": "Manav Purswani",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://github.com/manavpurswani/wrap-up",
+    "defaultPrompt": ["Wrap up this session", "Write a dev log entry for today's work"],
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
+  }
+}
