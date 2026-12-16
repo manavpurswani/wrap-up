@@ -10,7 +10,7 @@
       "name": "keepsession",
       "source": "./",
       "description": "End a Claude Code or Codex session without losing anything: an append-only dev log in your repo, a regenerated handoff, an honest git audit, and a paste-ready prompt for the next session.",
-      "version": "1.3.0"
+      "version": "1.3.1"
     }
   ]
 }
