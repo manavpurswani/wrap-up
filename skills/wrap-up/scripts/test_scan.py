@@ -35,6 +35,18 @@ class Detects(unittest.TestCase):
     def test_jwt(self):
         self.assertEqual(categories("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijk123"), ["secret"])
 
+    def test_more_key_formats(self):
+        for key in ("re_" + "a1B2c3D4" + "_" + "x" * 24, "SG." + "a" * 22 + "." + "b" * 43,
+                    "npm_" + "c" * 36, "hf_" + "d" * 34, "sbp_" + "e" * 40):
+            self.assertEqual(categories(f"using {key} here"), ["secret"], key)
+
+    def test_long_lines_stay_fast(self):
+        import time
+        for line in ("a." * 40000 + "!", "a@" + "aa." * 30000 + "!", "x@" * 40000):
+            start = time.time()
+            scan.scan_line(line)
+            self.assertLess(time.time() - start, 2, line[:10])
+
     def test_credentialed_url_reported_once(self):
         # Previously also reported the user:pass@host as an email.
         self.assertEqual(categories("postgres://admin:" + "pw" * 5 + "@db.internal:5432/app"), ["secret"])

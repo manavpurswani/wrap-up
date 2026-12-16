@@ -29,6 +29,11 @@ SECRET = [
     ("slack-token", r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
     ("google-key", r"\bAIza[0-9A-Za-z_-]{35}\b"),
     ("stripe-key", r"\b[sr]k_(?:live|test)_[A-Za-z0-9]{16,}\b"),
+    ("resend-key", r"\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}\b"),
+    ("sendgrid-key", r"\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}"),
+    ("npm-token", r"\bnpm_[A-Za-z0-9]{36}\b"),
+    ("huggingface-token", r"\bhf_[A-Za-z0-9]{30,}\b"),
+    ("supabase-token", r"\bsbp_[a-f0-9]{40}\b"),
     ("jwt", r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
     ("url-credentials", r"://[^/\s:@]+:[^/\s@]+@"),
 ]
@@ -42,7 +47,9 @@ GENERIC = re.compile(
 # Values that are references to a secret, not the secret itself.
 REFERENCE = re.compile(r"(?i)process\.env|os\.environ|getenv|\$\{|<[^>]+>|your[_-]|example|placeholder|xxxx")
 
-EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+# The lookbehind starts a match only where a run of address characters starts,
+# so a long line without an @ is read once, not once per character.
+EMAIL = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 EMAIL_IGNORE = re.compile(r"(?i)^(?:git|noreply|no-reply)@|@(?:example\.(?:com|org|net)|users\.noreply\.github\.com)$|\.noreply\.")
 
 PHONE = re.compile(r"(?<![\w.])(?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?![\w])")
