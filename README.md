@@ -22,10 +22,11 @@ Codex:
 
 ```bash
 codex plugin marketplace add manavpurswani/wrap-up
+codex plugin add keepsession@wrap-up
 ```
 
-Then install **Wrap-up** from `/plugins` in the Codex CLI, or from the
-Plugins tab in the ChatGPT desktop app. More ways to install are
+Or, after the first line, install **Wrap-up** from `/plugins` in the Codex CLI
+or the Plugins tab in the ChatGPT desktop app. More ways to install are
 [below](#install).
 
 ## Why
@@ -235,13 +236,15 @@ Then run `/reload-plugins`, or restart Claude Code.
 
 ### Codex
 
-**As a plugin:** add this repo as a marketplace, then install **Wrap-up**
-from `/plugins` in the Codex CLI, or the Plugins tab in the ChatGPT desktop
-app.
+**As a plugin:**
 
 ```bash
 codex plugin marketplace add manavpurswani/wrap-up
+codex plugin add keepsession@wrap-up
 ```
+
+Or install **Wrap-up** from `/plugins` in the Codex CLI, or the Plugins tab in
+the ChatGPT desktop app, after adding the marketplace.
 
 **Or install just the skill**, by asking Codex:
 
