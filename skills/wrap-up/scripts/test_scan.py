@@ -42,7 +42,8 @@ class Detects(unittest.TestCase):
 
     def test_long_lines_stay_fast(self):
         import time
-        for line in ("a." * 40000 + "!", "a@" + "aa." * 30000 + "!", "x@" * 40000):
+        for line in ("a." * 40000 + "!", "a@" + "aa." * 30000 + "!", "x@" * 40000, "4-" * 40000, "+1" * 40000,
+                     "a_" * 40000 + "=x"):
             start = time.time()
             scan.scan_line(line)
             self.assertLess(time.time() - start, 2, line[:10])
@@ -65,6 +66,45 @@ class Detects(unittest.TestCase):
         self.assertEqual(categories(r"see C:\Users\someone\x.ts"), ["home-path"])
 
 
+class DetectsMore(unittest.TestCase):
+    """Found missing when testing against leaked-secret fixtures in throwaway repos (1.4.0)."""
+
+    def test_more_token_formats(self):
+        for key in ("glpat-" + "Fake0" * 4,
+                    "https://hooks.slack.com/services/T0000/B0000/" + "fake" * 6,
+                    "https://discord.com/api/webhooks/1234567890/" + "fake-" * 6,
+                    "whsec_" + "Fake0" * 6, "shpat_" + "0f" * 16, "lin_api_" + "Fake0" * 7,
+                    "123456789:AA" + "F" * 33, "AGE-SECRET-KEY-1" + "Q" * 58, "dp.st.dev." + "Fake0" * 8,
+                    "AccountKey=" + "FakeKey0" * 6 + "==", "-----BEGIN PGP PRIVATE KEY BLOCK-----"):
+            self.assertEqual(categories(f"using {key} here"), ["secret"], key)
+
+    def test_secret_names_with_a_prefix_or_quotes(self):
+        value = "fake" + "Fake" * 3 + "123"
+        for line in (f"export DATABASE_PASSWORD={value}", f'"password": "{value}"', f"client_secret: {value}",
+                     f"aws_secret_access_key = {value}", f"Authorization: Bearer {value}"):
+            self.assertEqual(categories(line), ["possible-secret"], line)
+
+    def test_international_phone(self):
+        for line in ("call +44 20 7946 0958", "call +91 98765 43210", "call +4915112345678"):
+            self.assertEqual(categories(line), ["phone"], line)
+
+    def test_two_secrets_on_one_line_are_both_reported(self):
+        line = "deploy used glpat-" + "Fake0" * 4 + " and DB_PASSWORD=" + "fakeFake" * 2 + "1"
+        self.assertEqual(sorted(categories(line)), ["possible-secret", "secret"])
+        self.assertEqual(categories("token = ghp_" + "a1B2" * 10), ["secret"])
+
+    def test_card_at_the_end_of_a_sentence(self):
+        self.assertEqual(categories("the card was " + "4532 0151 1283 0366" + "."), ["card"])
+
+    def test_card_and_ssn(self):
+        self.assertEqual(categories("card " + " ".join(["4532", "0151", "1283", "0366"])), ["card"])
+        self.assertEqual(categories("SSN " + "078-05-" + "1120"), ["id-number"])
+
+    def test_windows_home_any_case_or_slash(self):
+        self.assertEqual(categories(r"path c:\users\someone\x"), ["home-path"])
+        self.assertEqual(categories("path C:/Users/someone/x"), ["home-path"])
+
+
 class IgnoresSafeThings(unittest.TestCase):
     def test_clean_lines(self):
         for line in [
@@ -77,6 +117,12 @@ class IgnoresSafeThings(unittest.TestCase):
             "installed @types/node and react@18.3.1",
             "version 1.2.3, port 8080, commit e479b6e",
             "api_key lookup happens in src/auth/getKey.ts",
+            "tested checkout with 4242 4242 4242 4242",
+            "ts 1735219200000, id 123456789012345678, date 2026-12-26",
+            "+1 more test, +12 lines, diff +120 -45, 1,234,567 rows",
+            "Authorization: Bearer $GITHUB_TOKEN", "Bearer YOUR_ACCESS_TOKEN_HERE", "Bearer <token>",
+            "uuid 123e4567-e89b-12d3-a456-426614174000, isbn 978-3-16-148410-0",
+            r"C:\Users\Public\Desktop",
         ]:
             with self.subTest(line=line):
                 self.assertEqual(categories(line), [])
