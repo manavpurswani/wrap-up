@@ -24,8 +24,9 @@ Codex:
 codex plugin marketplace add manavpurswani/wrap-up
 ```
 
-Then install **Wrap-up** from the plugin directory in Codex. More ways to
-install are [below](#install).
+Then install **Wrap-up** from `/plugins` in the Codex CLI, or from the
+Plugins tab in the ChatGPT desktop app. More ways to install are
+[below](#install).
 
 ## Why
 
@@ -63,8 +64,9 @@ Each wrap-up:
    and conversations that didn't resolve.
 6. **Scans the drafts for secrets and personal details before anything is
    saved.** A bundled scanner (`scripts/scan.py`) catches API keys, tokens,
-   private keys, passwords in URLs, emails, phone numbers and home-directory
-   paths that expose your username. The agent then reads the drafts for what a
+   private keys, webhook URLs, passwords in URLs and config lines, emails,
+   phone numbers (including international ones), payment card numbers, US
+   Social Security numbers and home-directory paths that expose your username. The agent then reads the drafts for what a
    pattern can't see: names, clients, internal URLs. Secrets are replaced by
    the *name* of the thing ("the `STRIPE_KEY` env var"), never the value, and
    if one showed up in the session it tells you to rotate it.
@@ -229,12 +231,13 @@ mkdir -p ~/.claude/skills
 cp -R wrap-up/skills/wrap-up ~/.claude/skills/
 ```
 
-Restart Claude Code after installing.
+Then run `/reload-plugins`, or restart Claude Code.
 
 ### Codex
 
 **As a plugin:** add this repo as a marketplace, then install **Wrap-up**
-from the plugin directory in the Codex app.
+from `/plugins` in the Codex CLI, or the Plugins tab in the ChatGPT desktop
+app.
 
 ```bash
 codex plugin marketplace add manavpurswani/wrap-up

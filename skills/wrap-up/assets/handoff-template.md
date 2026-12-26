@@ -1,8 +1,8 @@
 # Handoff
 
-**This file is regenerated, not the record.** If anything here seems
-incomplete, it's `docs/dev-log/` that's authoritative — start with
-`docs/dev-log/README.md`, then the most recent entry in `docs/dev-log/`.
+**This file is regenerated; it isn't the record.** If anything here seems
+incomplete, `docs/dev-log/` has the full account. Start with
+`docs/dev-log/README.md`, then the most recent entry there.
 
 Last updated: {{DATE}}, after {{LATEST_ENTRY_SUMMARY}}.
 Based on: {{BRANCH}}@{{BASE_COMMIT}}
@@ -23,5 +23,5 @@ Based on: {{BRANCH}}@{{BASE_COMMIT}}
 
 ## Read before proposing new work
 
-`docs/dev-log/{{LATEST_ENTRY_FILENAME}}` — don't re-derive context from
-scratch; read it first.
+`docs/dev-log/{{LATEST_ENTRY_FILENAME}}`. Read it first instead of working
+the context out again from scratch.

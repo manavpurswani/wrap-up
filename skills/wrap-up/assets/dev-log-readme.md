@@ -1,60 +1,55 @@
-# Dev log — how this folder works
+# Dev log: how this folder works
 
-This is the **complete, append-only record** of work on this project across
-coding-agent sessions (Claude Code, Codex and others). It exists because a long conversation eventually gets
-summarized or a new session starts cold, and a summary — however careful — is
-lossy by construction. This folder is the backstop: if something feels missing
-from memory or from `HANDOFF.md`, it is not actually lost as long as it is
-written here.
+This folder is the complete, append-only record of work on this project across
+coding-agent sessions (Claude Code, Codex and others). Long conversations get
+summarized, and new sessions start cold. A summary always leaves things out, so
+if something seems missing from memory or from `HANDOFF.md`, look here.
 
-## The two files, and why they're different
+## The two files
 
-**`HANDOFF.md`** (repo root) is a snapshot: where things stand right now, what
-to do next. It gets **regenerated** at the end of a work session — overwritten,
-not appended to. That's safe specifically *because* this folder exists: if a
-regeneration ever drops something, the full history is still sitting here,
-unaffected. `HANDOFF.md` is a convenience, not the record.
+**`HANDOFF.md`** (repo root) is a snapshot of where things stand and what to do
+next. Each wrap-up overwrites it. That's safe because this folder keeps the
+full history: if a new handoff drops something, the entry it came from is still
+here. `HANDOFF.md` is a convenience; this folder is the record.
 
-**`docs/dev-log/YYYY-MM-DD-NN.md`** (this folder) is the record. One file per
-work session (NN increments if there's more than one in a day). **A dev-log
-entry is never edited after the session it describes ends.** If something was
-wrong or incomplete, a later entry corrects it — the old one stays as-is,
-because that's what makes "nothing is silently lost" actually true rather than
-a promise. `INDEX.md` is a one-line-per-entry list, also append-only.
+**`docs/dev-log/YYYY-MM-DD-NN.md`** (this folder) holds one file per work
+session. NN goes up when there's more than one session in a day. **An entry is
+never edited after the session it describes ends.** If it was wrong or
+incomplete, a later entry corrects it and the old one stays as it was. That
+rule is what keeps anything from being lost without a trace. `INDEX.md` lists
+one line per entry and is append-only too.
 
 **One exception:** if a secret (an API key, a token, a password) or a private
-personal detail ever lands in an entry, it is removed in place and replaced
-with `[redacted: what it was]`, and a newer entry records that this was done.
-The log's purpose is to preserve context, not to hold credentials. Git history
-still contains the old text, so anything that was pushed should be treated as
-exposed and rotated.
+personal detail lands in an entry, it's removed in place and replaced with
+`[redacted: what it was]`, and a newer entry says this was done. Git history
+still has the old text, so treat anything that was pushed as exposed and
+rotate it.
 
 ## What goes in an entry
 
-Not a chronological transcript — a complete account, organized for someone
-(human or AI) who needs to pick the work back up with full context:
+A full account, written for a person or an agent who has to pick the work back
+up. It isn't a transcript of the conversation.
 
-- **What changed**, specifically enough to find it in the code (file paths,
-  not just descriptions)
-- **Why**, when the reason isn't obvious from the diff — a bug that was fixed,
-  a tradeoff that was chosen, a thing measured rather than assumed
-- **What was decided**, including decisions that didn't produce code — a
-  direction ruled out, a question answered, a constraint discovered
-- **What's still open** — bugs not fixed, paths not tested, things deferred on
-  purpose with the reasoning for deferring
-- **What was discussed but not resolved** — this matters as much as the rest.
-  A half-finished conversation is real context that's easy to lose if it
-  never produced a commit.
+- **What changed**, with file paths, so it can be found in the code.
+- **Why**, when the diff doesn't show it: the bug that was fixed, the tradeoff
+  that was chosen, what was measured instead of assumed.
+- **What was decided**, including decisions that produced no code: a direction
+  ruled out, a question answered, a constraint found.
+- **What's still open**: bugs not fixed, paths not tested, and things put off
+  on purpose, with the reason.
+- **What was discussed but not settled.** A half-finished conversation that
+  never produced a commit is the easiest context to lose.
 
 ## When to write one
 
-At the end of a substantial session — not after every small fix. Triggered on
-request (`/wrap-up` in Claude Code, `$wrap-up` in Codex), not self-assessed mid-session.
+At the end of a substantial session, not after every small fix. Only when the
+person asks for it (`/wrap-up` in Claude Code, `$wrap-up` in Codex); the agent
+never decides on its own that it's time.
 
-## Relationship to the global memory system
+## How this relates to the agent's memory
 
-The agent's own cross-session memory (outside this repo) still holds durable
-facts, preferences and decisions that apply across *all* projects — it isn't
-replaced by this. This folder is project-local, git-tracked, and the complete
-record for *this* codebase specifically; the global memory should stay a
-curated index that points here for detail, not a duplicate of it.
+The agent's own cross-session memory, outside this repo, keeps facts,
+preferences and decisions that apply to every project, and this folder doesn't
+replace it. This folder is local to the project, tracked in git, and the full
+record for this codebase. The memory should point here for detail instead of
+copying it.

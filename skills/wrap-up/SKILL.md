@@ -91,7 +91,7 @@ Check whether `docs/dev-log/` exists. If not, create it and copy
 Create `docs/dev-log/INDEX.md` too, with just the line:
 
 ```
-Append-only — add a line when a new entry is written, never edit an existing line.
+Append-only: add a line when a new entry is written, never edit an existing line.
 ```
 
 ### 3. Pick the filename
@@ -306,8 +306,9 @@ repo looks private.
 python3 -I "<skill-dir>/scripts/scan.py" <draft files...>
 ```
 
-It flags credentials (API keys, tokens, private keys, passwords in URLs),
-emails, phone numbers, and home-directory paths that expose an OS username.
+It flags credentials (API keys, tokens, private keys, webhook URLs, passwords
+in URLs and config lines), emails, phone numbers, payment card numbers, US
+Social Security numbers, and home-directory paths that expose an OS username.
 Its output is masked on purpose. If `python3` isn't available, do the same
 check by reading — the scanner is a convenience, not the requirement.
 
@@ -324,7 +325,8 @@ terminal where a secret was visible.
 | Finding | Public or unknown repo | Private repo |
 |---|---|---|
 | Credential / key / token (`secret`, `possible-secret`) | Remove. Refer to it by name ("the `STRIPE_KEY` env var"), never by value. | Same. Secrets don't belong in a log even a private one. |
-| Email, phone, home path, personal detail | Remove, or generalize ("the maintainer's email", `~/project`). | Keep only if the entry genuinely needs it; otherwise generalize anyway. |
+| Card or ID number (`card`, `id-number`) | Remove. Describe it ("a customer's card number was in the error log"). | Same. |
+| Email, phone, home path, personal detail (`email`, `phone`, `home-path`) | Remove, or generalize ("the maintainer's email", `~/project`). | Keep only if the entry genuinely needs it; otherwise generalize anyway. |
 
 A redaction must not gut the entry. Replace the value, keep the fact: "the
 deploy failed because `API_TOKEN` was expired" is useful, the token itself is
