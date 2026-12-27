@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.1 (2026-12-27)
+
+- Adds the portable Agent Plugins manifest (`plugin.json` at the root), which
+  OpenAI now recommends. Codex 0.146 and newer read it; older versions keep
+  using `.codex-plugin/plugin.json`.
+- In Claude Code the plugin answers to `/wrap-up` as well as
+  `/keepsession:wrap-up`; the README says so.
+- `verify.py` says plainly when the folder it's given doesn't exist or isn't a
+  git repository, and `scan.py` prints its usage when run without files.
+
 ## 1.4.0 (2026-12-26)
 
 Scanner fixes found by running wrap-up against throwaway repos seeded with

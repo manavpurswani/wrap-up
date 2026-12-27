@@ -224,7 +224,7 @@ The same skill folder works in both agents. Pick one way per agent.
 /plugin install keepsession@wrap-up
 ```
 
-**Or copy the skill in directly**, which gives you the plain `/wrap-up` command:
+**Or copy the skill in directly:**
 
 ```bash
 git clone https://github.com/manavpurswani/wrap-up
@@ -268,8 +268,7 @@ At the end of a session worth resuming:
 
 | Agent | Command |
 |---|---|
-| Claude Code, plugin | `/keepsession:wrap-up` |
-| Claude Code, copied skill | `/wrap-up` |
+| Claude Code | `/wrap-up` (as a plugin, `/keepsession:wrap-up` also works, and is the one to use if another command is called `/wrap-up`) |
 | Codex | `$wrap-up`, or pick it from `/skills` |
 
 Or just say "wrap up this session" or "write a handoff". Then, in the next
@@ -298,7 +297,7 @@ course corrections, or loose ends.
 No account or setup needed: open any git repository in Claude Code or Codex
 after doing some work, and try one of these.
 
-- `/keepsession:wrap-up` in Claude Code, or `$wrap-up` in Codex
+- `/wrap-up` in Claude Code, or `$wrap-up` in Codex
 - `wrap up this session, and emphasize the bug we didn't fix`
 - `write a dev log entry and a handoff for the next session`
 
