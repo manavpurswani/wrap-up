@@ -169,6 +169,12 @@ def verify(root):
 def main(argv):
     if argv:
         root = argv[0]
+        if not os.path.isdir(root):
+            print(f"ERROR {root}: no such folder", file=sys.stderr)
+            return 2
+        if git(root, "rev-parse", "--show-toplevel")[0] != 0:
+            print(f"ERROR {root}: not inside a git repository", file=sys.stderr)
+            return 2
     else:
         code, out = git(os.getcwd(), "rev-parse", "--show-toplevel")
         if code != 0:

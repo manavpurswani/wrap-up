@@ -155,7 +155,7 @@ def scan(name, text):
 
 def main(argv):
     if not argv:
-        print(__doc__.strip().split("\n\n")[0], file=sys.stderr)
+        print("\n\n".join(__doc__.strip().split("\n\n")[:2]), file=sys.stderr)
         return 2
     total = 0
     for path in argv:

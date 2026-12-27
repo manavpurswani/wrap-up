@@ -73,6 +73,16 @@ class VerifyTests(unittest.TestCase):
     def messages(self):
         return " | ".join(m for _, _, m in self.r.errors())
 
+    def test_bad_folder_argument_says_what_is_wrong(self):
+        import io
+        from contextlib import redirect_stderr
+        with tempfile.TemporaryDirectory() as tmp:
+            for root, words in ((os.path.join(tmp, "missing"), "no such folder"), (tmp, "not inside a git repository")):
+                err = io.StringIO()
+                with redirect_stderr(err):
+                    self.assertEqual(verify.main([root]), 2)
+                self.assertIn(words, err.getvalue())
+
     def test_clean_wrapup_passes(self):
         self.r.base()
         self.assertEqual(self.r.problems(), [])
