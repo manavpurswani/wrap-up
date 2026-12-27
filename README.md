@@ -339,8 +339,9 @@ skills/wrap-up/
   scripts/test_verify.py      its tests (python3 -I scripts/test_verify.py)
   assets/dev-log-readme.md    copied into docs/dev-log/README.md on first run
   assets/handoff-template.md  the shape of HANDOFF.md
+plugin.json                   Agent Plugins manifest (Codex 0.146 and newer, and other clients)
 .claude-plugin/               Claude Code plugin and marketplace manifests
-.codex-plugin/                Codex plugin manifest
+.codex-plugin/                Codex manifest for versions before 0.146
 .agents/plugins/              Codex marketplace manifest
 ```
 

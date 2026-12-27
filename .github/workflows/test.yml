@@ -24,14 +24,20 @@ jobs:
       - run: git config --global user.email "ci@example.com" && git config --global user.name "CI"
       - run: python -I skills/wrap-up/scripts/test_scan.py -v
       - run: python -I skills/wrap-up/scripts/test_verify.py -v
-      - name: Manifests parse and agree on the version
+      - name: Manifests parse and agree
         shell: bash
         run: |
           python - <<'PY'
           import json
-          v = {json.load(open(p))["version"] for p in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json")}
+          v = {json.load(open(p))["version"] for p in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "plugin.json")}
           v |= {p["version"] for p in json.load(open(".claude-plugin/marketplace.json"))["plugins"]}
           json.load(open(".agents/plugins/marketplace.json"))
           assert len(v) == 1, v
+          # The root manifest and the older Codex one must describe the plugin the same way.
+          root, legacy = json.load(open("plugin.json")), json.load(open(".codex-plugin/plugin.json"))
+          assert root["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+          assert root["extensions"]["com.openai"]["interface"] == legacy["interface"]
+          for k in ("name", "description", "author", "license"):
+              assert root[k] == legacy[k], k
           print("version", v.pop())
           PY
